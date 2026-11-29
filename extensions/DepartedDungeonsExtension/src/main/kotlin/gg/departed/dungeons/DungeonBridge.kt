@@ -3,6 +3,7 @@ package gg.departed.dungeons
 import com.typewritermc.core.extension.Initializable
 import com.typewritermc.core.extension.annotations.Singleton
 import com.typewritermc.engine.paper.entry.temporal.CinematicPlayback
+import com.typewritermc.engine.paper.entry.temporal.isPlayingTemporal
 import com.typewritermc.engine.paper.plugin
 import com.typewritermc.engine.paper.utils.MapPlaces
 import dev.departed.dungeons.api.DungeonPlaces
@@ -65,6 +66,9 @@ private class RunScenes : DungeonPresentation {
             }
             .whenComplete { _, _ -> playing.remove(execution) }
     }
+
+    /** Any cinematic page, also one a dungeon command started (`tw trigger ...`): the run keeps the player in. */
+    override fun watching(player: Player): Boolean = player.isPlayingTemporal()
 
     override fun cancel(executionId: UUID) {
         val scene = playing.remove(executionId) ?: return
