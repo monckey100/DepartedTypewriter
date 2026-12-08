@@ -173,7 +173,7 @@ object DialogueHudRenderer {
                 .decoration(TextDecoration.ITALIC, false)
                 .decoration(TextDecoration.UNDERLINED, false)
                 .decoration(TextDecoration.STRIKETHROUGH, false)
-                .decoration(TextDecoration.OBFUSCATED, false)
+                .decoration(TextDecoration.OBFUSCATED, glyph.style.hasDecoration(TextDecoration.OBFUSCATED))
                 .shadowColor(ShadowColor.none())
                 .build()
             if (runStyle != style) {
