@@ -32,6 +32,20 @@ class HudTextLayoutTest {
     }
 
     @Test
+    fun `wide characters advance nine pixels and break anywhere but before closing punctuation`() {
+        assertEquals(9, metrics.advance('\u4e00'.code))
+        assertEquals(9, metrics.advance('\ud55c'.code))
+        assertEquals(10, metrics.advance('\uff0c'.code, bold = true))
+        // 36 px = four wide characters; the Latin space far back is not where the line ends
+        assertEquals(listOf("Wi \u4e00\u4e8c", "\u4e09\u56db\u4e94\u516d", "\u4e03"),
+            layout.wrap(Component.text("Wi \u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u4e03"), 36).map { it.text })
+        // the comma would start line two: the character before it moves down with it
+        assertEquals(listOf("\u4e00\u4e8c\u4e09", "\u56db\uff0c\u4e94"),
+            layout.wrap(Component.text("\u4e00\u4e8c\u4e09\u56db\uff0c\u4e94"), 36).map { it.text })
+        assertEquals(listOf("WW", "\u4e00\u4e8c"), layout.wrap(Component.text("WW \u4e00\u4e8c"), 27).map { it.text })
+    }
+
+    @Test
     fun `newlines reserve rows and supplementary characters count once`() {
         val glyphs = layout.glyphs(Component.text("W😀\n\ni"))
         assertEquals(5, glyphs.size)

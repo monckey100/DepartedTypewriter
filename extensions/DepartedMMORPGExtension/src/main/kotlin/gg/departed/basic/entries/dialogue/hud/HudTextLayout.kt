@@ -6,17 +6,27 @@ import net.kyori.adventure.text.flattener.FlattenerListener
 import net.kyori.adventure.text.format.Style
 import net.kyori.adventure.text.format.TextDecoration
 
-/** Widths are generated from the same bitmap atlases as the dialogue resource pack. */
+/**
+ * Widths are generated from the same bitmap atlases as the dialogue resource pack. Chinese, Japanese and Korean
+ * characters are not in that table: the language packs (lang_zh, lang_ko) carry them as full 16 px Unifont cells
+ * shown at half size, so every one of them advances [WIDE_ADVANCE].
+ */
 internal class HudGlyphMetrics(
     private val advances: Map<Int, Int>,
     private val defaultAdvance: Int = 6,
 ) {
     fun advance(codePoint: Int, bold: Boolean = false): Int {
         if (codePoint == '\n'.code || codePoint == '\r'.code) return 0
-        return (advances[codePoint] ?: defaultAdvance) + if (bold) 1 else 0
+        return (advances[codePoint] ?: if (wide(codePoint)) WIDE_ADVANCE else defaultAdvance) + if (bold) 1 else 0
     }
 
     companion object {
+        const val WIDE_ADVANCE = 9
+
+        /** Characters drawn full width; the same ranges as Information/Language/build_lang_fonts.py WIDE (server repo). */
+        fun wide(cp: Int): Boolean = cp in 0x2E80..0xA4CF || cp in 0xAC00..0xD7A3 || cp in 0xF900..0xFAFF ||
+            cp in 0xFE30..0xFE4F || cp in 0xFF00..0xFF60 || cp in 0xFFE0..0xFFE6
+
         fun bundled(): HudGlyphMetrics {
             val stream = HudGlyphMetrics::class.java.getResourceAsStream("/dialogue-hud/widths.json")
                 ?: error("Missing dialogue-hud/widths.json; rebuild the Departed dialogue pack and extension together")
@@ -85,8 +95,17 @@ internal class HudTextLayout(private val metrics: HudGlyphMetrics) {
             current += glyph
             if (current.sumOf { it.advance } <= maxWidth || current.size == 1) continue
 
-            val breakAt = current.indexOfLast { it.isWhitespace() }
-            if (breakAt > 0) {
+            // The last place the line may end: a space, or beside a wide character (Chinese and Japanese have no
+            // spaces), though never so that closing punctuation starts the next line.
+            val breakAt = (current.lastIndex downTo 1).firstOrNull { index ->
+                val glyph = current[index]
+                glyph.isWhitespace() || ((HudGlyphMetrics.wide(glyph.codePoint) || HudGlyphMetrics.wide(current[index - 1].codePoint)) &&
+                    !current[index - 1].isWhitespace() && glyph.codePoint !in NO_LINE_START)
+            } ?: -1
+            if (breakAt > 0 && !current[breakAt].isWhitespace()) {
+                lines += HudLine(current.take(breakAt).trimEnd())
+                current = current.drop(breakAt).toMutableList()
+            } else if (breakAt > 0) {
                 lines += HudLine(current.take(breakAt).trimEnd())
                 current = current.drop(breakAt + 1).dropWhile { it.isWhitespace() }.toMutableList()
             } else {
@@ -119,6 +138,11 @@ internal class HudTextLayout(private val metrics: HudGlyphMetrics) {
     }
 
     private fun List<HudGlyph>.trimEnd(): List<HudGlyph> = dropLastWhile { it.isWhitespace() }
+
+    private companion object {
+        val NO_LINE_START: Set<Int> = ",.!?;:)]}\u3001\u3002\uff0c\uff01\uff1f\uff1b\uff1a\uff09\u300d\u300f\u3011\u300b\u3009\u2026\u2019\u201d"
+            .map { it.code }.toSet()
+    }
 
     private fun HudGlyph.isWhitespace(): Boolean = Character.isWhitespace(codePoint)
 }
