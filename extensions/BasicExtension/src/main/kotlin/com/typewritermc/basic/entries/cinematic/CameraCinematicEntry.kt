@@ -527,7 +527,7 @@ private class DisplayCameraAction(
         path = segment.path.transform(player, segment.duration - BASE_INTERPOLATION) {
             // We want this to be static as we assume the user was the correct height when capturing.
             val playerDefaultEyeHeight = 1.6
-            it.add(y = playerDefaultEyeHeight).framedFor(player)
+            it.add(y = playerDefaultEyeHeight)
         }
     }
 
@@ -604,7 +604,7 @@ private class TeleportCameraAction(
     private var path = emptyList<PointSegment>()
 
     override suspend fun startSegment(segment: CameraSegment) {
-        path = segment.path.transform(player, segment.duration) { it.framedFor(player) }
+        path = segment.path.transform(player, segment.duration, Position::copy)
     }
 
     override suspend fun tickSegment(frame: Int) {
@@ -621,7 +621,7 @@ private class TeleportCameraAction(
     }
 
     override suspend fun switchSegment(newSegment: CameraSegment) {
-        path = newSegment.path.transform(player, newSegment.duration) { it.framedFor(player) }
+        path = newSegment.path.transform(player, newSegment.duration, Position::copy)
     }
 
     override suspend fun stop() {
