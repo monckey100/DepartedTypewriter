@@ -28,12 +28,6 @@ object ItemCoreBridge {
         if (server.pluginManager.isPluginEnabled(PLUGIN)) CoreAccess.claim(entity, cause)
     }
 
-    /**
-     * True while the player is in combat (the core's CombatState, kept by DepartedCombat). In combat a click on a
-     * block, a sign or a framed item starts no entry: the click is the fight's.
-     */
-    fun inCombat(player: Player): Boolean = server.pluginManager.isPluginEnabled(PLUGIN) && CoreAccess.inCombat(player)
-
     /** [any] True while DepartedItemCore is enabled in custody mode. */
     val active: Boolean
         get() = server.pluginManager.isPluginEnabled(PLUGIN) && CoreAccess.custody()
