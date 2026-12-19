@@ -108,6 +108,8 @@ fun onInteractBlock(event: PlayerInteractEvent, query: Query<InteractBlockEventE
     // The even triggers twice. Both for the main hand and offhand.
     // We only want to trigger once.
     if (event.hand == org.bukkit.inventory.EquipmentSlot.OFF_HAND) return // Disable off-hand interactions
+    // In combat a click on a block (a sign, a framed note, a fake block) is the fight's: it starts nothing.
+    if (block != null && com.typewritermc.basic.itemcore.ItemCoreBridge.inCombat(player)) return
     val entries = query.findWhere { entry ->
         // Check if the player is sneaking
         if (!entry.shiftType.isApplicable(player)) return@findWhere false
