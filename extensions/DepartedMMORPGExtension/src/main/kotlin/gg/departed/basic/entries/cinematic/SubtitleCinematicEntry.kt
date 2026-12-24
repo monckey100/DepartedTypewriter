@@ -145,7 +145,8 @@ class SubtitleCinematicAction(
         // Typing: redraw every frame. Otherwise redraw when the bar moves a pixel, and at least every half
         // second (the client fades an action bar out after three seconds).
         if (complete && revealed == lastRevealed && barPixels == lastBarPixels && frame - lastRenderFrame < 10) return
-        val hint = if (!entry.allowSkip) null else (if (complete) subtitleHintNext else subtitleHintComplete).asMini()
+        val hint = if (!entry.allowSkip) null else
+            DepartedLang.tr(player, if (complete) subtitleHintNext else subtitleHintComplete).asMini()
         player.showDialogueHud(SubtitleHudRenderer.render(
             speaker = speakerName().asMini(),
             body = body.asMini(),

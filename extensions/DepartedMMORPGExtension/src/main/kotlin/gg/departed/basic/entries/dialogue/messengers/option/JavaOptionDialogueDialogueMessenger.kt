@@ -312,9 +312,10 @@ class JavaOptionDialogueDialogueMessenger(
             choices = choices,
             selectedIndex = selectedIndex,
             shownChoices = if (pages.hasNext) 0 else limit,
-            hint = (if (pages.hasNext) "<gold>Jump / Shift</gold><gray> to continue${pages.hint}</gray>"
-                else "<gold>WASD / Scroll</gold><gray> choose  </gray>" +
-                    "<gold>Jump / Shift</gold><gray> select${pages.hint}</gray>").asMini(),
+            hint = (DepartedLang.tr(player,
+                if (pages.hasNext) "<gold>Jump / Shift</gold><gray> to continue</gray>"
+                else "<gold>WASD / Scroll</gold><gray> choose  </gray><gold>Jump / Shift</gold><gray> select</gray>",
+            ) + "<gray>${pages.hint}</gray>").asMini(),
             elapsedMillis = (playTime - selectionChangedAt).toMillis(),
             responseHeader = DepartedLang.tr(player, "Your response").asMini()
                 .colorIfAbsent(net.kyori.adventure.text.format.NamedTextColor.GOLD),

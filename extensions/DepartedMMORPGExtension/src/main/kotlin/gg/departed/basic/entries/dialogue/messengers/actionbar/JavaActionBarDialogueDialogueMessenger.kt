@@ -143,7 +143,7 @@ class JavaActionBarDialogueDialogueMessenger(
                 speaker = speakerDisplayName.asMini(),
                 body = body,
                 revealedCharacters = revealed,
-                hint = "<gold>$key</gold><gray> to $action</gray>".asMini(),
+                hint = DepartedLang.tr(player, "<gold>$key</gold><gray> to $action</gray>").asMini(),
                 completedBodyMillis = (playTime - typingDuration).toMillis().coerceAtLeast(0L),
                 portrait = hudPortrait?.shown ?: true,
             ))

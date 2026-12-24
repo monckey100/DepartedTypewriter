@@ -243,7 +243,8 @@ class JavaSpokenDialogueDialogueMessenger(player: Player, context: InteractionCo
                 speaker = speakerDisplayName.asMini(),
                 body = body,
                 revealedCharacters = revealed,
-                hint = "<gold>Jump / Shift</gold><gray> to $action${pages.hint}</gray>".asMini(),
+                hint = (DepartedLang.tr(player, "<gold>Jump / Shift</gold><gray> to $action</gray>") +
+                    "<gray>${pages.hint}</gray>").asMini(),
                 elapsedMillis = playedTime.toMillis(),
                 completedBodyMillis = (playedTime - typingDuration).toMillis().coerceAtLeast(0L),
                 portrait = hudPortrait?.shown ?: entry.npcSpeaker.isNotBlank(),
