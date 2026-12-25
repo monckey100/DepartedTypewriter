@@ -5,12 +5,15 @@ import com.typewritermc.core.extension.Initializable
 import com.typewritermc.core.extension.annotations.Singleton
 import com.typewritermc.core.interaction.InteractionContext
 import com.typewritermc.core.interaction.context
+import com.typewritermc.core.utils.launch
 import com.typewritermc.engine.paper.entry.entries.Var
 import com.typewritermc.engine.paper.entry.triggerFor
 import com.typewritermc.engine.paper.extensions.placeholderapi.parsePlaceholders
 import com.typewritermc.engine.paper.interaction.interactionContext
 import com.typewritermc.engine.paper.snippets.snippet
+import com.typewritermc.engine.paper.utils.Sync
 import com.typewritermc.engine.paper.utils.server
+import kotlinx.coroutines.Dispatchers
 import org.bukkit.entity.Player
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -28,7 +31,8 @@ class DepartedObjectiveManager : Initializable {
     private val progress = ConcurrentHashMap<UUID, ConcurrentHashMap<String, ObjectiveProgress>>()
 
     override suspend fun initialize() {
-        server.onlinePlayers.forEach(::restoreCollectObjectives)
+        // A reload runs this off the server thread, and restoring a count sends /questvar: on the server thread only.
+        Dispatchers.Sync.launch { server.onlinePlayers.forEach(::restoreCollectObjectives) }
     }
 
     override suspend fun shutdown() {
