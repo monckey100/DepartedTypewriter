@@ -117,9 +117,8 @@ class Query<E : Entry>(private val klass: KClass<E>) {
          * @param filter The filter to apply to the entries.
          */
         fun <E : Entry> findWhere(klass: KClass<E>, filter: (E) -> Boolean): Sequence<E> {
-            return get<Library>(Library::class.java).entries
+            return get<Library>(Library::class.java).entriesOf(klass.java)
                 .asSequence()
-                .filterIsInstance(klass.java)
                 .filter(filter)
         }
 
@@ -136,9 +135,8 @@ class Query<E : Entry>(private val klass: KClass<E>) {
          * @see findWhere
          */
         fun <E : Entry> firstWhere(klass: KClass<E>, filter: (E) -> Boolean): E? {
-            return get<Library>(Library::class.java).entries
+            return get<Library>(Library::class.java).entriesOf(klass.java)
                 .asSequence()
-                .filterIsInstance(klass.java)
                 .filter(filter)
                 .firstOrNull()
         }

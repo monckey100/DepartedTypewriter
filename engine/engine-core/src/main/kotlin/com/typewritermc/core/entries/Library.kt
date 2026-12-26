@@ -10,14 +10,17 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.qualifier.named
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import java.util.logging.Logger
 import kotlin.reflect.full.findAnnotations
 
 class Library : KoinComponent, Reloadable {
     internal var pages: List<Page> = emptyList()
         private set
-    internal var entries: List<Entry> = emptyList()
-        private set
+    internal val entries: List<Entry> get() = catalog.entries
+
+    @Volatile
+    private var catalog = EntryCatalog(emptyList())
 
     internal var entriesById: Map<String, Entry> = emptyMap()
         private set
@@ -42,7 +45,7 @@ class Library : KoinComponent, Reloadable {
             }
             .map { parsePage(it) }
 
-        entries = pages.flatMap { it.entries }
+        catalog = EntryCatalog(pages.flatMap { it.entries })
         entriesById = entries.associateBy { it.id }
         entryPriority = pages.flatMap { page ->
             page.entries.map { entry ->
@@ -54,9 +57,12 @@ class Library : KoinComponent, Reloadable {
         logger.info("Loaded ${entries.size} entries from ${pages.size} pages.")
     }
 
+    /** All entries of a class, in page order. */
+    internal fun <E : Entry> entriesOf(klass: Class<E>): List<E> = catalog.of(klass)
+
     override suspend fun unload() {
         pages = emptyList()
-        entries = emptyList()
+        catalog = EntryCatalog(emptyList())
         entryPriority = emptyMap()
     }
 
@@ -108,6 +114,18 @@ class Library : KoinComponent, Reloadable {
         }
         return this
     }
+}
+
+/**
+ * The loaded entries, listed by class the first time a class is asked for. Queries run every tick for every player,
+ * and entries only change when the library is loaded again, which makes a new catalog.
+ */
+internal class EntryCatalog(val entries: List<Entry>) {
+    private val byClass = ConcurrentHashMap<Class<*>, List<Entry>>()
+
+    @Suppress("UNCHECKED_CAST")
+    fun <E : Entry> of(klass: Class<E>): List<E> =
+        byClass.computeIfAbsent(klass) { entries.filter(klass::isInstance) } as List<E>
 }
 
 val Entry.priority: Int get() = ref().priority
