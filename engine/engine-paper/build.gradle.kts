@@ -9,6 +9,8 @@ plugins {
 
 repositories {
     mavenCentral()
+    // DepartedLeaf's API (our server fork), installed from DepartedCore/DepartedLeaf
+    mavenLocal { content { includeGroup("dev.departed.leaf") } }
     // Floodgate & Geyser
     maven("https://repo.opencollab.dev/main/")
     // PacketEvents
@@ -31,6 +33,8 @@ repositories {
 dependencies {
     val paperVersion = "1.21.11-R0.1-SNAPSHOT"
     compileOnlyApi("io.papermc.paper:paper-api:$paperVersion")
+    // dev.departed.leaf.Handoff, named by Fork only. After paper-api on purpose: it holds a copy of that API.
+    compileOnly("dev.departed.leaf:departed-api:1.21.11") { isTransitive = false }
 
     api(project(":engine-core"))
     api(project(":engine-loader"))

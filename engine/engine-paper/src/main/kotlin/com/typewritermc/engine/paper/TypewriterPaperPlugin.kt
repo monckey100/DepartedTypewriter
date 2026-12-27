@@ -170,14 +170,28 @@ class TypewriterPaperPlugin : KotlinPlugin(), KoinComponent {
         Dispatchers.Sync.launch {
             delay(100)
             load()
-            get<CommunicationHandler>().initialize()
+            // the panel's ports and the pages belong to one server: a standby opens the panel when it takes over
+            if (Fork.owner()) get<CommunicationHandler>().initialize()
+            Fork.handoff(this@TypewriterPaperPlugin,
+                handOver = { get<CommunicationHandler>().shutdown() },
+                takeOver = {
+                    Dispatchers.Sync.launch {
+                        // pages published or staged on the other server after this one read them
+                        if (get<StagingManager>().changedSince(pagesReadAt)) reload(seedStaging = false)
+                        get<CommunicationHandler>().initialize()
+                    }
+                })
 
             delay(5.seconds)
             Modrinth.initialize()
         }
     }
 
+    /** When [load] last read the pages from disk. */
+    private var pagesReadAt = 0L
+
     suspend fun load(seedStaging: Boolean = false) {
+        pagesReadAt = System.currentTimeMillis()
         // Needs to be first, as it will load the classLoader
         get<TypewriterCore>().load()
 

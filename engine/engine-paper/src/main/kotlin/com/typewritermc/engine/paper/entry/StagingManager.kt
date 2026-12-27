@@ -33,6 +33,9 @@ interface StagingManager {
     val pages: Map<String, JsonObject>
 
     fun loadState(seedStaging: Boolean = false)
+
+    /** Whether a page file (published or staged) was written, added or removed after this time. */
+    fun changedSince(millis: Long): Boolean
     fun unload()
     fun createPage(data: JsonObject): Result<String>
     fun renamePage(pageId: String, newName: String): Result<String>
@@ -77,6 +80,10 @@ class StagingManagerImpl : StagingManager, KoinComponent {
             field = value
             StagingChangeEvent(value).callEvent()
         }
+
+    override fun changedSince(millis: Long): Boolean = listOf(publishedDir, stagingDir).any { dir ->
+        dir.lastModified() > millis || dir.listFiles()?.any { it.lastModified() > millis } == true
+    }
 
     override fun loadState(seedStaging: Boolean) {
         val hasStaging = stagingDir.exists()
