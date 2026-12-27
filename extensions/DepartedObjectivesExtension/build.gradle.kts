@@ -12,6 +12,9 @@ dependencies {
     compileOnly(files("C:/Users/Admin/Documents/minecraftplugins/DepartedCore/DepartedDungeons/target/DepartedDungeons-0.1.0-SNAPSHOT.jar"))
     compileOnly(files("C:/Users/Admin/Documents/minecraftplugins/DepartedCore/departedrpg/build/libs/DepartedRPG.jar"))
     compileOnly(files("C:/Users/Admin/Desktop/Minecraft Mods/GIT SERVER/DepartedServer/jars/DepartedLanguage-1.0.0.jar"))
+    // Soft: QuestItemRegistry tells DepartedStorage which items quests take (its QuestItems service); no paper
+    // dependency, the extension runs on a server without DepartedStorage.
+    compileOnly(files("C:/Users/Admin/Desktop/Minecraft Mods/GIT SERVER/DepartedServer/jars/DepartedStorage.jar"))
 }
 
 typewriter {
