@@ -173,6 +173,7 @@ class TypewriterPaperPlugin : KotlinPlugin(), KoinComponent {
             // the panel's ports and the pages belong to one server: a standby opens the panel when it takes over
             if (Fork.owner()) get<CommunicationHandler>().initialize()
             Fork.handoff(this@TypewriterPaperPlugin,
+                // closing the panel's two network servers takes seconds and needs no server thread
                 handOver = { get<CommunicationHandler>().shutdown() },
                 takeOver = {
                     Dispatchers.Sync.launch {

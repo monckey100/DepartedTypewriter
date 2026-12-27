@@ -22,7 +22,10 @@ object Fork {
     /** False on a standby until it takes over, and on a server that has handed over. */
     fun owner(): Boolean = !present || Api.owner()
 
-    /** [handOver] runs when this server gives the folder to another, [takeOver] when it gets it. Server thread. */
+    /**
+     * [handOver] runs when this server gives the folder to another, on a thread of its own beside the rest of the
+     * hand-over (which ends only once it has ended); [takeOver] when this server gets the folder, on the server thread.
+     */
     fun handoff(plugin: Plugin, handOver: () -> Unit, takeOver: () -> Unit) {
         if (present) Api.listen(plugin, handOver, takeOver)
     }
@@ -33,7 +36,7 @@ object Fork {
         fun listen(plugin: Plugin, handOver: () -> Unit, takeOver: () -> Unit) {
             Bukkit.getPluginManager().registerEvents(object : Listener {
                 @EventHandler
-                fun onDemote(event: dev.departed.leaf.event.ServerDemoteEvent) = handOver()
+                fun onDemote(event: dev.departed.leaf.event.ServerDemoteEvent) = event.alongside(Runnable { handOver() })
 
                 @EventHandler
                 fun onPromote(event: dev.departed.leaf.event.ServerPromoteEvent) = takeOver()
