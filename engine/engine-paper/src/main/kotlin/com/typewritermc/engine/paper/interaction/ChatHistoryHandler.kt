@@ -130,6 +130,10 @@ class ChatHistoryHandler :
     override fun onPacketSend(event: PacketSendEvent?) {
         try {
             if (event == null) return
+            // A packet an earlier listener cancelled never reaches the player, so it is no part of what they
+            // saw: DepartedLanguage holds a chat line of another language back and sends it again translated,
+            // and both copies used to come back in every history replay.
+            if (event.isCancelled) return
             val message = findMessage(event) ?: return
             val component = message.message
             val history = getHistory(event.user.uuid)
